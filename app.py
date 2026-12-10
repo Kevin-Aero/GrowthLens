@@ -6,7 +6,7 @@ import plotly.express as px
 
 from engine import generate, funnel, retention, experiment, insights
 from storage import load, save
-from advanced import campaigns, recommendations, sample_size, weekly_anomalies, churn_model
+from advanced import campaigns, recommendations, sample_size, weekly_anomalies, churn_model, segment_summary
 from ai import interpret
 
 st.set_page_config(page_title="GrowthLens", layout="wide")
@@ -49,7 +49,7 @@ metrics[0].metric("Users", f"{len(users):,}")
 metrics[1].metric("Investment conversion", f"{users.converted.mean():.1%}")
 metrics[2].metric("Mean cohort D30", f"{retention_data[30].mean():.1%}")
 
-tabs = st.tabs(["Funnel", "Retention", "Experiment lab", "Insights & reports", "Diagnostics"])
+tabs = st.tabs(["Funnel", "Retention", "Experiment lab", "Segments", "Insights & reports", "Diagnostics"])
 with tabs[0]:
     st.plotly_chart(px.funnel(funnel_data.reset_index(), x="users", y="index"), use_container_width=True)
     st.dataframe(funnel_data, use_container_width=True)
@@ -84,6 +84,6 @@ with tabs[4]:
     if st.button("Evaluate exploratory churn model"):
         try:
             st.json(churn_model(users, events))
-            st.info("Compare AUC and Brier score with baseline. Current synthetic activity may have little predictive signal.")
+            st.info("The model uses signup-time channel and D1/D7 activity to predict D30 inactivity. Compare its Brier score with the constant baseline; all outcomes are synthetic.")
         except ValueError as error:
             st.warning(str(error))
